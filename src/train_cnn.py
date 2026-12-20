@@ -10,11 +10,22 @@ import torch
 import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 
-from common_final6 import *
+from common import (
+    balanced_objective,
+    build_master_df,
+    check_split_against_df,
+    get_device,
+    load_split,
+    min_recall,
+    print_metrics,
+    save_json,
+    save_predictions_csv,
+    seed_everything,
+)
+from config import OUTDIR, RANDOM_SEED, SPLIT_JSON
 
 
 MODEL_DIR = OUTDIR / "mel_rescnn_medium"
-MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
 BEST_MODEL_PATH = MODEL_DIR / "mel_rescnn_medium_best.pt"
 SUMMARY_JSON = MODEL_DIR / "summary.json"
@@ -460,6 +471,7 @@ def run_epoch(
 
 
 def main():
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
     seed_everything(RANDOM_SEED)
 
     print()
@@ -467,7 +479,7 @@ def main():
 
     df, genres_df, selected_genre_ids, genre_id_to_label, label_to_genre_id, class_names = build_master_df()
 
-    split = load_final_split()
+    split = load_split()
     check_split_against_df(df, split)
 
     print()

@@ -13,7 +13,17 @@ import torch.nn.functional as F
 from torch.utils.data import Dataset, DataLoader, WeightedRandomSampler
 from tqdm import tqdm
 
-from common_final6 import *
+from common import (
+    build_master_df,
+    check_split_against_df,
+    load_split,
+    metrics_from_logits,
+    print_metrics,
+    save_json,
+    save_predictions_csv,
+    seed_everything,
+)
+from config import MEL_DIR, OUTDIR
 
 
 # ============================================================
@@ -538,7 +548,7 @@ def train_one_seed(seed):
 
     df, genres_df, selected_genre_ids, genre_id_to_label, label_to_genre_id, class_names = build_master_df()
 
-    split = load_final_split()
+    split = load_split()
     check_split_against_df(df, split)
 
     train_ids = np.array(split["train"], dtype=int)

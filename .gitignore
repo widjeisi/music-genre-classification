@@ -1,0 +1,14 @@
+# Локальные данные FMA, спектрограммы и результаты запусков
+/data/
+/outputs/
+/weights/
+/fma-genre-models-*.zip
+
+# Окружение Python и настройки редакторов
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+.idea/
+.vscode/

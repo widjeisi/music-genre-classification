@@ -1,34 +1,16 @@
+"""Подготовка мел-спектрограмм из аудиозаписей FMA."""
+
 import ast
 from pathlib import Path
-from collections import defaultdict, Counter
 
+import librosa
 import numpy as np
 import pandas as pd
-import librosa
 from tqdm import tqdm
 
+from common import normalize_genre_name
+from config import AUDIO_DIR, GENRES_CSV, MEL_DIR, TARGET_GENRE_NAMES, TRACKS_CSV
 
-# ============================================================
-# 0. НАСТРОЙКИ
-# ============================================================
-
-PROJECT_DIR = Path("/Users/widjeisi/project_music")
-
-TRACKS_CSV = PROJECT_DIR / "tracks.csv"
-GENRES_CSV = PROJECT_DIR / "genres.csv"
-
-AUDIO_DIR = PROJECT_DIR / "/Users/widjeisi/Downloads/fma_large"
-
-OUTPUT_MEL_DIR = PROJECT_DIR / "mel_spectrograms_6_genres_full"
-
-TARGET_GENRE_NAMES = [
-    "Jazz",
-    "Classical",
-    "Hip-Hop",
-    "Metal",
-    "Country",
-    "Dubstep",
-]
 
 # Параметры mel
 SAMPLE_RATE = 22050
@@ -53,16 +35,6 @@ METAL_PRIORITY = True
 # ============================================================
 # 1. УТИЛИТЫ
 # ============================================================
-
-def normalize_genre_name(name):
-    return (
-        str(name)
-        .lower()
-        .strip()
-        .replace("_", "-")
-        .replace(" ", "-")
-    )
-
 
 def parse_genres(x):
     if pd.isna(x):
@@ -306,10 +278,10 @@ def main():
     # Создание папок
     # ------------------------------------------------------------
 
-    OUTPUT_MEL_DIR.mkdir(parents=True, exist_ok=True)
+    MEL_DIR.mkdir(parents=True, exist_ok=True)
 
     for genre_name in TARGET_GENRE_NAMES:
-        genre_dir = OUTPUT_MEL_DIR / genre_name
+        genre_dir = MEL_DIR / genre_name
         genre_dir.mkdir(parents=True, exist_ok=True)
 
     # ------------------------------------------------------------
@@ -332,7 +304,7 @@ def main():
         genre_name = row["genre_name"]
         audio_path = Path(row["audio_path"])
 
-        output_path = OUTPUT_MEL_DIR / genre_name / f"{track_id}.npy"
+        output_path = MEL_DIR / genre_name / f"{track_id}.npy"
 
         if SKIP_EXISTING and output_path.exists():
             skipped_existing += 1
@@ -362,12 +334,12 @@ def main():
     # Сохранение индекса и ошибок
     # ------------------------------------------------------------
 
-    index_csv = OUTPUT_MEL_DIR / "mel_index.csv"
+    index_csv = MEL_DIR / "mel_index.csv"
     selected_df.to_csv(index_csv, index=False)
 
     if errors:
         errors_df = pd.DataFrame(errors)
-        errors_csv = OUTPUT_MEL_DIR / "mel_errors.csv"
+        errors_csv = MEL_DIR / "mel_errors.csv"
         errors_df.to_csv(errors_csv, index=False)
     else:
         errors_csv = None
@@ -377,7 +349,7 @@ def main():
     print("ГОТОВО")
     print("=" * 80)
     print("Папка mel:")
-    print(OUTPUT_MEL_DIR)
+    print(MEL_DIR)
 
     print()
     print("Создано новых .npy:", created)
@@ -397,7 +369,7 @@ def main():
     print("Итоговое количество .npy по жанрам:")
 
     for genre_name in TARGET_GENRE_NAMES:
-        genre_dir = OUTPUT_MEL_DIR / genre_name
+        genre_dir = MEL_DIR / genre_name
         count = len(list(genre_dir.glob("*.npy")))
         print(f"{genre_name}: {count}")
 

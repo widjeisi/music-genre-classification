@@ -7,7 +7,18 @@ import pandas as pd
 from tqdm import tqdm
 from sklearn.metrics import accuracy_score, f1_score
 
-from common_final6 import *
+from common import (
+    balanced_objective,
+    build_master_df,
+    check_split_against_df,
+    load_split,
+    macro_recall,
+    min_recall,
+    print_metrics,
+    probs_to_logits,
+    save_json,
+)
+from config import OUTDIR, SPLIT_JSON
 
 
 # ============================================================
@@ -25,7 +36,7 @@ MODEL_NAMES = [
     MLP_MODEL,
 ]
 
-ENSEMBLE_NAME = "final_3model_cnn_medium_light_mlp_tuned_rescue"
+ENSEMBLE_NAME = "ensemble"
 ENSEMBLE_OUTDIR = OUTDIR / ENSEMBLE_NAME
 
 
@@ -923,7 +934,7 @@ def main():
 
     df, genres_df, selected_genre_ids, genre_id_to_label, label_to_genre_id, class_names = build_master_df()
 
-    split = load_final_split()
+    split = load_split()
     check_split_against_df(df, split)
 
     print()
@@ -1130,7 +1141,7 @@ def main():
 
     save_json(
         to_builtin(summary),
-        OUTDIR / "final_3model_cnn_medium_light_mlp_summary.json",
+        OUTDIR / "ensemble_summary.json",
     )
 
     print()

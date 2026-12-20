@@ -1,0 +1,262 @@
+{
+  "model_name": "feature_mlp_heavy",
+  "architecture": "FeatureResidualMLPHeavy",
+  "input_dim": 296,
+  "batch_size": 256,
+  "num_epochs": 140,
+  "patience": 22,
+  "learning_rate": 0.0005,
+  "weight_decay": 0.0004,
+  "use_class_weights": true,
+  "use_mixup": true,
+  "mixup_alpha": 0.2,
+  "use_feature_noise": true,
+  "feature_noise_std": 0.02,
+  "label_smoothing": 0.08,
+  "best_epoch": 9,
+  "best_valid_acc": 0.6583333333333333,
+  "best_valid_objective": 0.60375,
+  "best_valid_min_recall": 0.44,
+  "valid_metrics": {
+    "accuracy": 0.6583333333333333,
+    "accuracy_percent": 65.83333333333333,
+    "macro_recall": 0.6583333333333333,
+    "min_recall": 0.44,
+    "objective": 0.60375,
+    "macro_f1": 0.658846197790338,
+    "per_class_recall": {
+      "Jazz": 0.61,
+      "Classical": 0.57,
+      "Hip-Hop": 0.73,
+      "Metal": 0.83,
+      "Country": 0.77,
+      "Dubstep": 0.44
+    },
+    "confusion_matrix": [
+      [
+        61,
+        12,
+        17,
+        7,
+        3,
+        0
+      ],
+      [
+        32,
+        57,
+        3,
+        2,
+        4,
+        2
+      ],
+      [
+        4,
+        3,
+        73,
+        4,
+        3,
+        13
+      ],
+      [
+        5,
+        0,
+        6,
+        83,
+        5,
+        1
+      ],
+      [
+        11,
+        3,
+        5,
+        4,
+        77,
+        0
+      ],
+      [
+        8,
+        4,
+        40,
+        4,
+        0,
+        44
+      ]
+    ],
+    "classification_report": {
+      "Jazz": {
+        "precision": 0.5041322314049587,
+        "recall": 0.61,
+        "f1-score": 0.5520361990950227,
+        "support": 100.0
+      },
+      "Classical": {
+        "precision": 0.7215189873417721,
+        "recall": 0.57,
+        "f1-score": 0.6368715083798883,
+        "support": 100.0
+      },
+      "Hip-Hop": {
+        "precision": 0.5069444444444444,
+        "recall": 0.73,
+        "f1-score": 0.5983606557377049,
+        "support": 100.0
+      },
+      "Metal": {
+        "precision": 0.7980769230769231,
+        "recall": 0.83,
+        "f1-score": 0.8137254901960784,
+        "support": 100.0
+      },
+      "Country": {
+        "precision": 0.8369565217391305,
+        "recall": 0.77,
+        "f1-score": 0.8020833333333334,
+        "support": 100.0
+      },
+      "Dubstep": {
+        "precision": 0.7333333333333333,
+        "recall": 0.44,
+        "f1-score": 0.55,
+        "support": 100.0
+      },
+      "accuracy": 0.6583333333333333,
+      "macro avg": {
+        "precision": 0.6834937402234269,
+        "recall": 0.6583333333333333,
+        "f1-score": 0.658846197790338,
+        "support": 600.0
+      },
+      "weighted avg": {
+        "precision": 0.683493740223427,
+        "recall": 0.6583333333333333,
+        "f1-score": 0.6588461977903379,
+        "support": 600.0
+      }
+    }
+  },
+  "test_metrics": {
+    "accuracy": 0.5908333333333333,
+    "accuracy_percent": 59.08333333333333,
+    "macro_recall": 0.5908333333333334,
+    "min_recall": 0.435,
+    "objective": 0.551875,
+    "macro_f1": 0.5935138238649044,
+    "per_class_recall": {
+      "Jazz": 0.64,
+      "Classical": 0.565,
+      "Hip-Hop": 0.655,
+      "Metal": 0.615,
+      "Country": 0.635,
+      "Dubstep": 0.435
+    },
+    "confusion_matrix": [
+      [
+        128,
+        25,
+        15,
+        14,
+        11,
+        7
+      ],
+      [
+        55,
+        113,
+        11,
+        6,
+        9,
+        6
+      ],
+      [
+        14,
+        5,
+        131,
+        10,
+        11,
+        29
+      ],
+      [
+        24,
+        10,
+        29,
+        123,
+        10,
+        4
+      ],
+      [
+        23,
+        27,
+        13,
+        8,
+        127,
+        2
+      ],
+      [
+        10,
+        4,
+        88,
+        7,
+        4,
+        87
+      ]
+    ],
+    "classification_report": {
+      "Jazz": {
+        "precision": 0.5039370078740157,
+        "recall": 0.64,
+        "f1-score": 0.5638766519823789,
+        "support": 200.0
+      },
+      "Classical": {
+        "precision": 0.6141304347826086,
+        "recall": 0.565,
+        "f1-score": 0.5885416666666666,
+        "support": 200.0
+      },
+      "Hip-Hop": {
+        "precision": 0.4564459930313589,
+        "recall": 0.655,
+        "f1-score": 0.5379876796714579,
+        "support": 200.0
+      },
+      "Metal": {
+        "precision": 0.7321428571428571,
+        "recall": 0.615,
+        "f1-score": 0.6684782608695652,
+        "support": 200.0
+      },
+      "Country": {
+        "precision": 0.7383720930232558,
+        "recall": 0.635,
+        "f1-score": 0.6827956989247311,
+        "support": 200.0
+      },
+      "Dubstep": {
+        "precision": 0.6444444444444445,
+        "recall": 0.435,
+        "f1-score": 0.5194029850746269,
+        "support": 200.0
+      },
+      "accuracy": 0.5908333333333333,
+      "macro avg": {
+        "precision": 0.6149121383830901,
+        "recall": 0.5908333333333334,
+        "f1-score": 0.5935138238649044,
+        "support": 1200.0
+      },
+      "weighted avg": {
+        "precision": 0.6149121383830901,
+        "recall": 0.5908333333333333,
+        "f1-score": 0.5935138238649044,
+        "support": 1200.0
+      }
+    }
+  },
+  "class_names": [
+    "Jazz",
+    "Classical",
+    "Hip-Hop",
+    "Metal",
+    "Country",
+    "Dubstep"
+  ]
+}

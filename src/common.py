@@ -16,40 +16,18 @@ from sklearn.metrics import (
     recall_score,
 )
 
-
-PROJECT_DIR = Path("/Users/widjeisi/project_music")
-
-TRACKS_CSV = PROJECT_DIR / "tracks.csv"
-FEATURES_CSV = PROJECT_DIR / "features.csv"
-GENRES_CSV = PROJECT_DIR / "genres.csv"
-MEL_DIR = PROJECT_DIR / "mel_spectrograms_6_genres_full"
-
-OUTDIR = PROJECT_DIR / "cnn_models" / "final_6genres_artist_split"
-SPLIT_JSON = OUTDIR / "final_artist_aware_split_6genres.json"
-
-RANDOM_SEED = 31
-
-TARGET_GENRE_NAMES = [
-    "Jazz",
-    "Classical",
-    "Hip-Hop",
-    "Metal",
-    "Country",
-    "Dubstep",
-]
-
-TEST_PER_GENRE = 200
-VALID_PER_GENRE = 100
-
-CANDIDATE_STATISTICS = {
-    "mean",
-    "median",
-    "std",
-    "max",
-}
+from config import (
+    CANDIDATE_STATISTICS,
+    FEATURES_CSV,
+    GENRES_CSV,
+    MEL_DIR,
+    RANDOM_SEED,
+    SPLIT_JSON,
+    TARGET_GENRE_NAMES,
+)
 
 
-def seed_everything(seed=31):
+def seed_everything(seed=RANDOM_SEED):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -310,7 +288,7 @@ def build_master_df():
     )
 
 
-def load_final_split():
+def load_split():
     if not SPLIT_JSON.exists():
         raise FileNotFoundError(
             f"Сначала создай общий split: {SPLIT_JSON}"
