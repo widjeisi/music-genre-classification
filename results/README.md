@@ -1,21 +1,23 @@
-# Результаты обучения на FMA
+# FMA training results
 
-В [разбиении по исполнителям](artist_split.json) 16 574 трека для обучения, 600 для валидации и 1 200 для тестирования. Все три сети оценивались на одних и тех же треках. Ссылки в столбцах с долей верных ответов ведут к предсказаниям по каждому треку.
+**English** · [Русский](README.ru.md) · [Project overview](../README.md)
 
-| Модель и метрики | Лучшая эпоха | Валидация | Тест | Macro F1 на тесте |
+The [artist split](artist_split.json) contains 16,574 training tracks, 600 validation tracks and 1,200 test tracks. All three networks used the same splits. The accuracy figures link to the individual predictions.
+
+| Model and metrics | Best epoch | Validation accuracy | Test accuracy | Test macro F1 |
 | --- | ---: | ---: | ---: | ---: |
-| [Основная CNN](cnn/summary.json) | 41 | [60,67%](cnn/valid_predictions.csv) | [56,08%](cnn/test_predictions.csv) | 55,11% |
-| [Облегчённая CNN](light_cnn/summary.json) | 15 | [59,50%](light_cnn/valid_predictions.csv) | [56,58%](light_cnn/test_predictions.csv) | 56,83% |
-| [MLP](mlp/summary.json) | 9 | [65,83%](mlp/valid_predictions.csv) | [59,08%](mlp/test_predictions.csv) | 59,35% |
-| [Ансамбль](ensemble/summary.json) | — | [70,17%](ensemble/valid_predictions.csv) | [63,75%](ensemble/test_predictions.csv) | 64,14% |
+| [Main CNN](cnn/summary.json) | 41 | [60.67%](cnn/valid_predictions.csv) | [56.08%](cnn/test_predictions.csv) | 55.11% |
+| [Lightweight CNN](light_cnn/summary.json) | 15 | [59.50%](light_cnn/valid_predictions.csv) | [56.58%](light_cnn/test_predictions.csv) | 56.83% |
+| [MLP](mlp/summary.json) | 9 | [65.83%](mlp/valid_predictions.csv) | [59.08%](mlp/test_predictions.csv) | 59.35% |
+| [Ensemble](ensemble/summary.json) | — | [70.17%](ensemble/valid_predictions.csv) | [63.75%](ensemble/test_predictions.csv) | 64.14% |
 
-При выборе эпохи учитывались доля верных ответов, средняя и минимальная полнота по жанрам на валидационной выборке. Для облегчённой CNN в поле `history` сохранились метрики всех 18 эпох. Для основной CNN и MLP доступны показатели лучших эпох.
+Epoch selection took into account validation accuracy, mean per-genre recall and minimum per-genre recall. For the lightweight CNN, `history` contains metrics for all 18 epochs. For the main CNN and MLP, the summaries report metrics for the best epoch.
 
-## Матрица ошибок ансамбля
+## Ensemble confusion matrix
 
-Строки соответствуют жанру по разметке FMA, столбцы — предсказанию. В каждой строке 200 треков.
+Rows show the FMA labels and columns show the predicted genres. Each row represents 200 tracks.
 
-| Жанр | Jazz | Classical | Hip-Hop | Metal | Country | Dubstep |
+| Genre | Jazz | Classical | Hip-Hop | Metal | Country | Dubstep |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Jazz | **125** | 28 | 16 | 12 | 8 | 11 |
 | Classical | 45 | **120** | 9 | 6 | 4 | 16 |
@@ -24,13 +26,15 @@
 | Country | 22 | 22 | 11 | 5 | **136** | 4 |
 | Dubstep | 4 | 4 | 49 | 5 | 2 | **136** |
 
-На путаницу между Hip-Hop и Dubstep приходится 102 из 435 ошибок. У тестовых треков 17790, 92741 и 92742 обнаружились совпадения спектрограмм с другими выборками. Таблица отражает исходный тест со всеми 1 200 треками.
+Confusion between Hip-Hop and Dubstep accounts for 102 of the 435 errors. Test tracks 17790, 92741 and 92742 have spectrograms that match tracks in other splits. The matrix includes all 1,200 tracks from the original test.
 
-## Проверка ансамбля без обучения
+## Reproducing the ensemble results
 
-В каталогах сетей файлы `valid_logits.npy` и `test_logits.npy` содержат оценки шести жанров до softmax. Порядок строк совпадает с CSV соответствующей выборки, порядок жанров указан в `class_names`. В [параметрах ансамбля](ensemble/summary.json) сохранены веса, температуры и пороги коррекции. Последнее правило ранжирует треки внутри выборки, поэтому для воспроизведения результата нужно обработать весь тест одним набором.
+Each network’s `valid_logits.npy` and `test_logits.npy` files contain the scores for all six genres before softmax. Rows follow the order in the corresponding prediction CSV. The `class_names` array gives the column order.
 
-После установки [зависимостей](../requirements.txt) запустите из корня репозитория следующий пример. Аудиозаписи и веса для этой проверки не требуются.
+The [ensemble configuration](ensemble/summary.json) includes the weights, temperatures and correction thresholds. The last rule ranks tracks within a split, so process the entire test set at once to reproduce the published predictions.
+
+Install the [dependencies](../requirements.txt) and run the following command from the repository root. This check uses the saved logits and requires no audio files or model weights.
 
 ```sh
 PYTHONPATH=src python3 - <<'PY'
@@ -67,11 +71,11 @@ print(f"{correct}/{len(pred)} ({correct / len(pred):.2%})")
 PY
 ```
 
-Ожидаемый результат — `765/1200 (63.75%)`.
+Expected output is `765/1200 (63.75%)`.
 
-## Загрузка обученных моделей
+## Loading the trained models
 
-Скачайте [архив с весами и параметрами нормализации](https://github.com/Widjeisi/music-genre-classification/releases/download/fma-models-v1/fma-genre-models-v1.zip) из [GitHub Releases](https://github.com/Widjeisi/music-genre-classification/releases/tag/fma-models-v1). Распакуйте его в отдельную папку `weights/` в корне проекта. Внутри неё должны появиться три каталога моделей. Каждый файл `.pt` содержит словарь с ключом `model_state_dict`.
+Download the [weights and normalization parameters](https://github.com/widjeisi/music-genre-classification/releases/download/fma-models-v1/fma-genre-models-v1.zip) from [GitHub Releases](https://github.com/widjeisi/music-genre-classification/releases/tag/fma-models-v1). Extract the three model directories directly into `weights/` at the repository root. Each `.pt` file contains a dictionary with a `model_state_dict` entry.
 
 ```sh
 PYTHONPATH=src python3 - <<'PY'
@@ -101,4 +105,4 @@ with np.load(root / "feature_mlp_heavy/preprocessor.npz", allow_pickle=False) as
 PY
 ```
 
-Для MLP расположите столбцы входной таблицы в порядке `columns` и примените `transform_features(X, *normalization)` к массиву признаков. Основная CNN принимает тензоры формы `(N, 1, 128, 384)`, облегчённая — `(N, 1, 128, 192)`. Обработка спектрограмм описана в [основной](../src/train_cnn.py) и [облегчённой](../src/train_light_cnn.py) моделях.
+For the MLP, arrange the input columns in the order given by `columns` and apply `transform_features(X, *normalization)` to the feature array. The [main CNN](../src/train_cnn.py) takes tensors of shape `(N, 1, 128, 384)`. The [lightweight CNN](../src/train_light_cnn.py) takes tensors of shape `(N, 1, 128, 192)`. Both training scripts show how to preprocess the spectrograms.

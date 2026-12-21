@@ -1,54 +1,56 @@
 # Music Genre Classification
 
-Учебный проект по классификации музыкальных жанров на Python и PyTorch. Две свёрточные сети и многослойный перцептрон определяют жанр трека по мел-спектрограмме и числовым аудиопризнакам. В эксперименте использованы шесть жанров из [Free Music Archive](https://github.com/mdeff/fma) — Jazz, Classical, Hip-Hop, Metal, Country и Dubstep.
+**English** · [Русский](README.ru.md)
 
-Авторы проекта — Ярослав Бондаренко и Дана Назарова. [Презентация проекта](docs/presentation.pdf)
+Two convolutional neural networks (CNNs) and a multilayer perceptron (MLP) classify music from mel spectrograms and audio features. The project uses Python, PyTorch and six genres from the [Free Music Archive](https://github.com/mdeff/fma) (FMA) — Jazz, Classical, Hip-Hop, Metal, Country and Dubstep.
 
-[Результаты обучения](results/) · [Веса трёх моделей и нормализация MLP](https://github.com/Widjeisi/music-genre-classification/releases/tag/fma-models-v1)
+A university project by Yaroslav Bondarenko and Dana Nazarova. [Project slides (PDF, in Russian)](docs/presentation.pdf)
 
-## Структура репозитория
+[Training results](results/README.md) · [Model weights and MLP normalization parameters](https://github.com/widjeisi/music-genre-classification/releases/tag/fma-models-v1) · [Load the trained models](results/README.md#loading-the-trained-models)
 
-| Путь | Содержимое |
+## Repository structure
+
+| Path | Contents |
 | --- | --- |
-| [`src/config.py`](src/config.py) | Пути к данным и результатам, список жанров и параметры разбиения. |
-| [`src/common.py`](src/common.py) | Загрузка данных, проверка выборок, расчёт метрик и сохранение предсказаний. |
-| [`src/prepare_spectrograms.py`](src/prepare_spectrograms.py) | Отбор треков и построение мел-спектрограмм из MP3. |
-| [`src/split_by_artist.py`](src/split_by_artist.py) | Разбиение треков на обучающую, валидационную и тестовую выборки по исполнителям. |
-| [`src/train_cnn.py`](src/train_cnn.py) | Обучение основной свёрточной сети на спектрограммах размером 128 × 384. |
-| [`src/train_light_cnn.py`](src/train_light_cnn.py) | Обучение облегчённой свёрточной сети на фрагментах размером 128 × 192 с балансировкой классов. |
-| [`src/train_mlp.py`](src/train_mlp.py) | Обучение многослойного перцептрона на 296 признаках из `features.csv`. |
-| [`src/build_ensemble.py`](src/build_ensemble.py) | Подбор весов и порогов, объединение предсказаний трёх моделей и оценка ансамбля. |
-| [`requirements.txt`](requirements.txt) | Библиотеки Python и их версии. |
-| [`results/`](results/) | Разбиение по исполнителям, метрики, выходы сетей и предсказания по трекам. |
-| [`docs/`](docs/) | Презентация проекта в PDF. |
+| [`src/config.py`](src/config.py) | Data and output paths, genre list and split settings. |
+| [`src/common.py`](src/common.py) | Data loading, split validation, metric calculation and prediction export. |
+| [`src/prepare_spectrograms.py`](src/prepare_spectrograms.py) | Track selection and mel spectrogram generation from MP3 files. |
+| [`src/split_by_artist.py`](src/split_by_artist.py) | Artist-based split into training, validation and test sets. |
+| [`src/train_cnn.py`](src/train_cnn.py) | Main CNN trained on 128 × 384 spectrograms. |
+| [`src/train_light_cnn.py`](src/train_light_cnn.py) | Lightweight CNN trained on 128 × 192 crops with class balancing. |
+| [`src/train_mlp.py`](src/train_mlp.py) | MLP trained on 296 features from `features.csv`. |
+| [`src/build_ensemble.py`](src/build_ensemble.py) | Weight and threshold selection, prediction aggregation and ensemble evaluation. |
+| [`requirements.txt`](requirements.txt) | Python dependencies and versions. |
+| [`results/`](results/) | Artist split, metrics, model outputs and per-track predictions. |
+| [`docs/`](docs/) | Presentation slides in Russian. |
 
-## Как устроена классификация
+## Method
 
-- Треки каждого исполнителя вошли только в одну выборку. Для обучения использовано 16 574 трека, для валидации — 600, для тестирования — 1 200.
-- Две свёрточные сети (CNN) анализируют, как меняется распределение энергии звука по частотам во времени.
-- Многослойный перцептрон (MLP) получает числовые характеристики трека. Параметры нормализации признаков рассчитываются по обучающей выборке.
-- Ансамбль усредняет вероятности жанров с весами, подобранными на валидационной выборке. Для Dubstep, Hip-Hop и Classical применяются дополнительные правила коррекции.
+- Each artist appears in only one split. The training set contains 16,574 tracks, the validation set 600 and the test set 1,200.
+- The CNNs use mel spectrograms to track how energy in different frequency bands changes over time.
+- The MLP uses numerical audio features. The training set determines the normalization parameters.
+- The ensemble averages class probabilities using weights selected on the validation set. It then applies additional rules for Dubstep, Hip-Hop and Classical.
 
-## Результаты
+## Results
 
-Цель проекта — правильно определить жанр как минимум у 60% тестовых треков и распознать не менее 55% треков каждого жанра. В тестовой выборке по 200 треков каждого жанра.
+The goal was to classify at least 60% of all test tracks correctly and achieve at least 55% recall for each genre. The test set contains 200 tracks per genre.
 
-| Модель | Верных ответов | Accuracy | Минимальная полнота по жанрам |
+| Model | Correct predictions | Accuracy | Lowest per-genre recall |
 | --- | ---: | ---: | ---: |
-| [Основная CNN](results/cnn/summary.json) | 673 | 56,08% | 19,5% |
-| [Облегчённая CNN](results/light_cnn/summary.json) | 679 | 56,58% | 50,5% |
-| [MLP](results/mlp/summary.json) | 709 | 59,08% | 43,5% |
-| [**Ансамбль двух CNN и MLP**](results/ensemble/summary.json) | **765** | **63,75%** | **60,0%** |
+| [Main CNN](results/cnn/summary.json) | 673 | 56.08% | 19.5% |
+| [Lightweight CNN](results/light_cnn/summary.json) | 679 | 56.58% | 50.5% |
+| [MLP](results/mlp/summary.json) | 709 | 59.08% | 43.5% |
+| [**Ensemble of two CNNs and the MLP**](results/ensemble/summary.json) | **765** | **63.75%** | **60.0%** |
 
-Ансамбль распознал на 56 треков больше, чем лучшая отдельная модель. Наибольшая полнота у Country и Dubstep — по 136 верных ответов из 200. Наименьшая у Classical — 120 из 200.
+The ensemble classified 56 more tracks correctly than the best individual model. Country and Dubstep had the highest recall, with 136 correct predictions each. Classical had the lowest, with 120.
 
-У трёх тестовых треков мел-спектрограммы совпали со спектрограммами записей из других выборок. При исключении этих треков из подсчёта доля верных ответов составила 63,66%, минимальная полнота — 59,39%.
+Three test tracks had identical mel spectrograms to tracks in other splits. Excluding them from the evaluation gives 63.66% accuracy and 59.39% minimum per-genre recall.
 
-[Предсказания ансамбля для 1 200 треков](results/ensemble/test_predictions.csv) можно посмотреть на GitHub. В [описании эксперимента](results/README.md) приведены матрица ошибок и пример повторной сборки ансамбля без загрузки аудио и обучения сетей.
+See the [predictions for all 1,200 test tracks](results/ensemble/test_predictions.csv) and the [confusion matrix](results/README.md#ensemble-confusion-matrix). You can [reproduce the ensemble results](results/README.md#reproducing-the-ensemble-results) from the saved logits without downloading audio or training the models.
 
-## Установка и запуск
+## Setup and training
 
-Из корня репозитория создайте виртуальное окружение и установите зависимости. Команды приведены для macOS и Linux с Python 3.13.
+From the repository root, create a virtual environment and install the dependencies. These commands use Python 3.13 on macOS or Linux.
 
 ```sh
 python3 -m venv .venv
@@ -56,7 +58,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Скачайте архивы `fma_metadata` и `fma_large` из [репозитория FMA](https://github.com/mdeff/fma) и распакуйте их в каталог `data/`. Скрипты ожидают следующую структуру.
+Download `fma_metadata` and `fma_large` from the [FMA repository](https://github.com/mdeff/fma) and extract both archives into `data/`. The scripts expect the following layout.
 
 ```text
 data/
@@ -71,18 +73,18 @@ data/
     └── ...
 ```
 
-Если данные уже лежат в другом каталоге, укажите пути к метаданным и аудиозаписям в [`src/config.py`](src/config.py).
+If the files are elsewhere, set the metadata and audio paths in [`src/config.py`](src/config.py).
 
-Подготовьте спектрограммы и разделите треки по исполнителям.
+Generate the spectrograms and split the tracks by artist.
 
 ```sh
 python src/prepare_spectrograms.py
 python src/split_by_artist.py
 ```
 
-Скрипты сохранят спектрограммы в `data/spectrograms/`, а списки треков — в `outputs/artist_split.json`.
+The scripts write the spectrograms to `data/spectrograms/` and the split to `outputs/artist_split.json`.
 
-Обучите три модели в любом порядке. После завершения обучения всех трёх моделей соберите ансамбль.
+Train the three models in any order. Once all three have finished training, build the ensemble.
 
 ```sh
 python src/train_cnn.py
@@ -91,4 +93,4 @@ python src/train_mlp.py
 python src/build_ensemble.py
 ```
 
-В `outputs/ensemble/summary.json` сохраняются параметры ансамбля и метрики, в `outputs/ensemble/test_predictions.csv` — исходный и предсказанный жанры каждого тестового трека. Новые запуски записывают файлы в `outputs/` и не изменяют опубликованные результаты в `results/`.
+The ensemble script writes its settings and metrics to `outputs/ensemble/summary.json` and the true and predicted genres for each test track to `outputs/ensemble/test_predictions.csv`. New runs write to `outputs/` and leave the published files in `results/` unchanged.
